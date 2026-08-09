@@ -20,6 +20,11 @@ class RegisterView(APIView):
         if not phone_number:
             return Response({'message': 'phone number required'}, status=status.HTTP_400_BAD_REQUEST)
 
+        try:
+            phone_number = int(phone_number)
+        except (TypeError, ValueError):
+            return Response({'message': 'A valid phone number is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
         if refresh_token:
             return Response({'message': 'User already registered'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -50,6 +55,11 @@ class GetTokenView(APIView):
     def post(self, request):
         phone_number = request.data.get('phone_number')
         code = request.data.get('code')
+
+        try:
+            phone_number = int(phone_number)
+        except (TypeError, ValueError):
+            return Response({'message': 'A valid phone number is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
         cached_code = cache.get(str(phone_number))
 

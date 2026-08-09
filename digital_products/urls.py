@@ -26,5 +26,5 @@ urlpatterns = [
     path('subs/', include('subscriptions.urls')),
     path('payments/', include('payments.urls'))
 ]
-if settings.IS_DEVELOPMENT:
+if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
