@@ -7,3 +7,6 @@ media/
 
 db.sqlite3
 local_settings.py
+.env
+frontend/node_modules/
+frontend/.next/

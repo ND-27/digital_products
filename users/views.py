@@ -17,8 +17,6 @@ class RegisterView(APIView):
         phone_number = request.data.get('phone_number')
         refresh_token = request.data.get('refresh_token')
 
-        print(refresh_token)
-
         if not phone_number:
             return Response({'message': 'phone number required'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -44,7 +42,7 @@ class RegisterView(APIView):
         # cache
         cache.set(str(phone_number), code, 2 * 60)
 
-        return Response({'message': 'Your verification code', 'code': code}, status=status.HTTP_201_CREATED)
+        return Response({'message': 'Verification code sent.'}, status=status.HTTP_201_CREATED)
 
 
 class GetTokenView(APIView):
@@ -55,7 +53,11 @@ class GetTokenView(APIView):
 
         cached_code = cache.get(str(phone_number))
 
-        if code != cached_code:
+        try:
+            is_valid = int(code) == cached_code
+        except (TypeError, ValueError):
+            is_valid = False
+        if not is_valid:
             return Response({'message': 'Invalid code'}, status=status.HTTP_403_FORBIDDEN)
 
         user = User.objects.get(phone_number=phone_number)
@@ -66,6 +68,7 @@ class GetTokenView(APIView):
         device, created = Device.objects.get_or_create(user=user)
 
         UserToken.objects.create(user=user, device=device, token=refresh_token)
+        cache.delete(str(phone_number))
 
         return Response({'access': access, 'refresh': refresh_token}, status=status.HTTP_200_OK)
 
